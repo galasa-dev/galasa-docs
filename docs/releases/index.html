@@ -7959,6 +7959,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#200-release-highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.0.0 - Release Highlights
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#130-release-highlights" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8057,17 +8068,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#0461-release-highlights" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        0.46.1 - Release Highlights
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -8082,6 +8082,79 @@
       <header class="md-typeset">
         <h1 id="galasa-releases">Galasa Releases<a class="headerlink" href="#galasa-releases" title="Permanent link">&para;</a></h1>
       </header>
+      
+        <article class="md-post md-post--excerpt">
+  <header class="md-post__header">
+    
+    <div class="md-post__meta md-meta">
+      <ul class="md-meta__list">
+        <li class="md-meta__item">
+          <time datetime="2026-11-13 00:00:00+00:00">November 13, 2026</time></li>
+        
+        
+        
+      </ul>
+      
+    </div>
+  </header>
+  <div class="md-post__content md-typeset">
+    <h2 id="200-release-highlights"><a class="toclink" href="2026/11/13/v2.0.0/">2.0.0 - Release Highlights</a></h2>
+<ul>
+<li>Items that were deprecated in earlier releases have been removed. Code, tests and REST API clients that still use them must be updated.</li>
+<li><strong>Selenium Manager</strong> (package <code>dev.galasa.selenium</code>)<ul>
+<li><code>IFirefoxOptions.getBinaryOrNull()</code> has been removed.</li>
+<li><code>IFirefoxOptions.setHeadless(boolean)</code> and <code>IChromeOptions.setHeadless(boolean)</code> have been removed. Use <code>addArguments(...)</code> to pass the headless argument to the browser instead.</li>
+<li><code>IFirefoxOptions.setLegacy(boolean)</code> and <code>IFirefoxOptions.isLegacy()</code> have been removed. Legacy mode does not exist in Selenium 4.</li>
+<li><code>IChromeOptions.getExperimentalOption(String)</code> has been removed. Use <code>getCapability(String)</code> instead.</li>
+<li>The <code>ISeleniumManager</code> interface and the <code>@SeleniumManager</code> annotation have been removed. Use <code>IWebDriver</code> and the <code>@WebDriver</code> annotation instead, which provide the same methods. <code>IWebDriver</code> no longer extends <code>ISeleniumManager</code>.</li>
+</ul>
+</li>
+<li><strong>z/OS 3270 Manager</strong> (package <code>dev.galasa.zos3270.spi</code>)<ul>
+<li>Three <code>Terminal</code> constructors have been removed: the two that take <code>ITextScannerManagerSpi</code> without terminal sizes, and the one that takes individual column and row counts. Use the constructor that takes <code>TerminalSize</code> arguments and a <code>Charset</code>.</li>
+<li>Two <code>Zos3270TerminalImpl</code> constructors have been removed: the one without terminal sizes and the one that takes individual column and row counts. Use the constructor that takes <code>TerminalSize</code> arguments.</li>
+<li>Three <code>Screen</code> constructors have been removed: <code>Screen()</code>, <code>Screen(int, int, Network)</code> and <code>Screen(int, int, int, int, Network)</code>. Use the constructor that takes <code>TerminalSize</code> arguments, a <code>Network</code> and a <code>Charset</code>.</li>
+</ul>
+</li>
+<li><strong>JMeter Manager</strong> (package <code>dev.galasa.jmeter</code>)<ul>
+<li><code>IJMeterSession.statusTest()</code> has been removed. Use <code>isTestSuccessful()</code> instead.</li>
+</ul>
+</li>
+<li><strong>Framework</strong> (packages <code>dev.galasa.api.run</code>, <code>dev.galasa.api.runs</code> and <code>dev.galasa.framework</code>)<ul>
+<li><code>Run.getLocal()</code> and <code>Run.getTrace()</code> have been removed. Use <code>isLocal()</code> and <code>isTraceEnabled()</code> instead.</li>
+<li>Three <code>FrameworkInitialisation</code> constructors have been removed: <code>(Properties, Properties, boolean)</code>, <code>(Properties, Properties, boolean, Log)</code> and <code>(Properties, Properties, boolean, Log, BundleContext, IFileSystem, Environment)</code>. Use one of the remaining constructors, which take an <code>IFrameworkInitialisationStrategy</code>. See <code>GalasaFactory.getInstance().newDefaultInitStrategy()</code> and <code>newTestRunInitStrategy()</code>.</li>
+<li><code>ScheduleRequest.getRequestor()</code> and <code>ScheduleRequest.setRequestor(String)</code> have been removed, along with the <code>requestor</code> field of the request. See the <code>requestor</code> field of the launch request in the REST API section below.</li>
+</ul>
+</li>
+<li><strong>Gradle plugin</strong> (package <code>dev.galasa.gradle.testcatalog</code>)<ul>
+<li><code>TestCatalogDeployTask</code> and the <code>deploytestcat</code> task have been removed. Use the <code>galasactl</code> tool to update the <code>location</code> value of your Galasa Ecosystem stream so that it refers directly to the URL of the test catalog file on your published Maven repository.</li>
+<li><code>DeployTestCatalogExtension</code>, which is configured by the <code>deployTestCatalog</code> block, is now deprecated because it only configured the removed task. Its values are ignored. Existing build files that contain a <code>deployTestCatalog { }</code> block still configure successfully, but you should remove the block. The extension will be removed in a future release.</li>
+</ul>
+</li>
+<li><strong>Galasa Service REST API</strong><ul>
+<li><code>POST /auth</code> has been removed, and a request to it now returns <code>405 Method Not Allowed</code>. Use <code>POST /auth/tokens</code> instead.</li>
+<li>The <code>callback_url</code> query parameter of <code>GET /auth</code> has been removed, and a request that includes it is now rejected as having an unsupported query parameter. Use <code>base64_callback_url</code>, which takes a Base64URL-encoded URL.</li>
+<li>The four operations under <code>/cps/namespace</code> have been removed:</li>
+<li><code>getCpsNamespaces</code>: use <code>GET /cps</code> instead.</li>
+<li><code>getCpsNamespaceProperties</code> and <code>getCpsNamespaceCascadeProperty</code>: use <code>GET /cps/{namespace}/properties</code> instead, with the <code>prefix</code>, <code>suffix</code> and <code>infix</code> query parameters for filtering.</li>
+<li><code>putCpsNamespaceProperty</code>: use <code>PUT /cps/{namespace}/properties/{propertyName}</code> instead.</li>
+<li>The <code>includeCursor</code> query parameter of <code>GET /ras/runs</code> has been removed, and a request that includes it is now rejected as having an unsupported query parameter. Cursor-based pagination is always enabled, so remove the parameter from your requests.</li>
+<li>The <code>UpdateRunStatusRequest</code> schema has been removed from the OpenAPI document. Use <code>UpdateRunRequest</code> instead.</li>
+<li>The <code>CpsProperty</code> schema has been removed from the OpenAPI document. It was only used by the removed <code>/cps/namespace</code> operations. Use <code>GalasaProperty</code> instead.</li>
+<li>The <code>requestor</code> field of the launch request (<code>TestRunRequest</code>) has been removed from the OpenAPI document, and it is now ignored if it is sent. The requestor of a run is always the user identified by the JWT in the <code>Authorization</code> header. If an automation tool launches runs, use the <code>user</code> field to associate a user ID with them, so that the runs can be found by that user.</li>
+</ul>
+</li>
+</ul>
+<h3 id="changes-affecting-the-galasa-service"><a class="toclink" href="2026/11/13/v2.0.0/#changes-affecting-the-galasa-service">Changes affecting the Galasa Service</a></h3>
+<ul>
+<li><strong><code>@DoNotRunInParallel</code></strong>: A test class can now be marked with the <code>@DoNotRunInParallel</code> annotation (<code>dev.galasa.DoNotRunInParallel</code>) so that the Galasa Service never runs more than one run of that class at a time. Use it for tests that cannot safely run alongside another run of themselves, for example because they depend on a resource that cannot be shared. See <a href="../docs/writing-own-tests/writing-test-classes/#preventing-a-test-class-from-running-in-parallel">Writing test classes</a> for an example.</li>
+<li>The requirement comes only from the annotation, through the test catalog of the test stream. The catalog entry for an annotated class contains <code>isSerial: true</code>, and the service reads it when runs are submitted. Nothing is passed when the runs are submitted, so a tag or an override cannot make a test serial or stop it being serial. After adding the annotation, the test catalog for the stream must be rebuilt from the test bundle.</li>
+<li>While a run of the class is active, other runs of the same class stay <code>queued</code>. One of them is allocated when the active run finishes, is cancelled, or goes to <code>waiting</code>. A run in the <code>waiting</code> state does not hold the class, and it takes it again when it is requeued. Runs of other test classes, including other classes with the annotation, are not affected.</li>
+<li>A class is held by a run until that run releases it. If a run finished without releasing it, the next run of the class takes it over, and this is logged at <code>INFO</code> level by the engine controller. A run which is <code>queued</code>, <code>waiting</code> or <code>allocated</code> is not treated as finished.</li>
+</ul>
+    
+    
+  </div>
+</article>
       
         <article class="md-post md-post--excerpt">
   <header class="md-post__header">
@@ -8422,31 +8495,6 @@ update this to:
 <h3 id="other-changes"><a class="toclink" href="2026/04/09/v0.47.0/#other-changes">Other changes</a></h3>
 <ul>
 <li>Added an initial Galasa agent skill to the <a href="https://github.com/galasa-dev/galasa/tree/main/.agents/skills/galasa-user">Galasa repository</a> that provides AI agents with context necessary to use Galasa more effectively. Download the <code>galasa-user</code> skill from the Galasa repository and configure your AI-powered development environment to use it.</li>
-</ul>
-    
-    
-  </div>
-</article>
-      
-        <article class="md-post md-post--excerpt">
-  <header class="md-post__header">
-    
-    <div class="md-post__meta md-meta">
-      <ul class="md-meta__list">
-        <li class="md-meta__item">
-          <time datetime="2026-02-05 00:00:00+00:00">February 5, 2026</time></li>
-        
-        
-        
-      </ul>
-      
-    </div>
-  </header>
-  <div class="md-post__content md-typeset">
-    <h2 id="0461-release-highlights"><a class="toclink" href="2026/02/05/v0.46.1/">0.46.1 - Release Highlights</a></h2>
-<ul>
-<li>The dependency on assertj-core has been upgraded from 3.25.3 to 3.27.7 to remove a security vulnerability.</li>
-<li>The dependency on byte-buddy has subsequently been upgraded from 1.15.10 to 1.18.3.</li>
 </ul>
     
     
